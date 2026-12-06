@@ -1,6 +1,6 @@
 # Design notes: what was built and why
 
-This file is the script for the presentation. Each section gives the choice, the reason, and where it is in the code. "Course" refers to the slides `C++.pptx` (slide numbers in brackets) and to the exam exercises of the same course.
+This file is the script for the presentation. Each section gives the choice, the reason, and where it is in the code. "Course" refers to the slides `C++.pptx` (slide numbers in brackets).
 
 ## 1. Architecture (inspired by finmath-lib)
 
@@ -36,7 +36,7 @@ What we left out on purpose (not in the spec): trees, Monte Carlo, hedging simul
 ### 2.2 Time variable and the scheme
 We solve in tau = T - t (time to maturity), so the PDE becomes an initial value problem starting from the payoff:
 dV/dtau = 1/2 sigma^2 S^2 V_SS + r(t) S V_S - r(t) V.
-Crank-Nicolson (theta = 1/2) averages the explicit and implicit operators: second order in time and space, unconditionally stable (no CFL condition, unlike the explicit scheme of the `heat.h` course example, which checks `dt <= dx^2`). With a time dependent rate, the explicit part uses r(t_n) and the implicit part r(t_{n+1}). Each step is a tridiagonal system solved in O(M) by the Thomas algorithm. Code: `CrankNicolsonSolver.cpp`, lambda `thetaStep`.
+Crank-Nicolson (theta = 1/2) averages the explicit and implicit operators: second order in time and space, unconditionally stable (no CFL condition: an explicit scheme would need dt of order dS^2 / (sigma^2 Smax^2), i.e. thousands of time steps). With a time dependent rate, the explicit part uses r(t_n) and the implicit part r(t_{n+1}). Each step is a tridiagonal system solved in O(M) by the Thomas algorithm. Code: `CrankNicolsonSolver.cpp`, lambda `thetaStep`.
 
 ### 2.3 Boundary conditions
 Exactly the spec's: call P(0,t) = 0, P(Smax,t) = Smax - K D(t,T); put P(0,t) = K D(t,T), P(Smax,t) = 0, with D(t,T) = exp(-int_t^T r) computed exactly from the piecewise linear curve. For American options we take max(European value, payoff) at each end (holder can exercise), e.g. P(0,t) = K for the American put when r >= 0. Implemented as a decorator (`AmericanBoundary` wraps `EuropeanBoundary`).
@@ -85,7 +85,7 @@ American vs European: American call = European call when r >= 0 (difference 0 wi
 
 | Concept (slides) | Where |
 |---|---|
-| Abstract classes, virtual functions, inheritance (exam exercises on abstract base classes) | `RateCurve`, `Payoff`, `BoundaryCondition`, `StepSolver` |
+| Abstract classes, virtual functions, inheritance | `RateCurve`, `Payoff`, `BoundaryCondition`, `StepSolver` |
 | Smart pointers `unique_ptr`, `shared_ptr` [17-24] | `shared_ptr<const RateCurve>` shared by bumped models; `unique_ptr<StepSolver>`, `unique_ptr<BoundaryCondition>` owned by the solver; decorator owns the wrapped boundary |
 | Exceptions [25-27] | input checks throw `std::invalid_argument`; PSOR non convergence throws `std::runtime_error`; the C API catches everything (an exception must never reach VBA) and returns an error code + message |
 | Functors [92-98] | `Payoff::operator()`; the payoff is evaluated like a function |
@@ -94,8 +94,6 @@ American vs European: American call = European call when r >= 0 (difference 0 wi
 | Algorithms [103-129] | `upper_bound` (binary search of the curve segment), `adjacent_find`, `transform`, `copy`, `max` |
 | auto, ranged for [31-34] | throughout |
 | Streams and files [155-185] | `validation.cpp`: formatted tables (`setw`, `setprecision`, `scientific`) and CSV output with `ofstream` |
-| Piecewise linear function class (course `real_function.h`, exam on tables x/y) | `PiecewiseLinearRateCurve`, with an exact integral instead of numerical quadrature |
-| Tridiagonal systems, grids (exams: Poisson/tridiagonal, discretisation grid class, `heat.h`) | `Tridiagonal`, Thomas algorithm, `SpaceGrid` |
 
 ## 5. Interface choice: C API + VBA Declare
 VBA can only call plain C functions. `api/fdpricer_c_api.cpp` is a thin layer: Excel serial dates in, `double*` arrays out (VBA passes the first element of an array ByRef), all exceptions caught. The library itself never knows Excel exists, so the same engine is used by the validation program and by Excel. Same code builds a `.dylib` on Mac and a `.dll` on Windows (`FDP_API` macro).
