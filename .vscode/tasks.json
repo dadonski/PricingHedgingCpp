@@ -4,7 +4,7 @@
     {
       "label": "Build (Release)",
       "type": "shell",
-      "command": "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build",
+      "command": "env -u CC -u CXX -u CFLAGS -u CXXFLAGS -u CPPFLAGS -u LDFLAGS cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES='arm64;x86_64' && env -u CC -u CXX -u CFLAGS -u CXXFLAGS -u CPPFLAGS -u LDFLAGS cmake --build build",
       "group": { "kind": "build", "isDefault": true },
       "problemMatcher": ["$gcc"]
     },

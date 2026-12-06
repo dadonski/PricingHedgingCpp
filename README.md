@@ -33,6 +33,15 @@ The last line must be `ALL CHECKS PASSED`. The CSV files in `results/` can be op
 
 You get three things in `build/`: `libfdpricer.a` (the engine), `libfdpricer_excel.dylib` (for Excel), `fdp_validation` (the test program).
 
+**If Anaconda is installed** (the terminal prompt starts with `(base)`): conda exports `CC`, `CXX`, `CXXFLAGS` and `LDFLAGS`, and the dylib then links Anaconda's `libc++` (`@rpath/libc++.1.dylib`), which Excel cannot load. Build with a clean environment instead (this is what the VSCode build task does):
+
+```bash
+env -u CC -u CXX -u CFLAGS -u CXXFLAGS -u CPPFLAGS -u LDFLAGS cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+env -u CC -u CXX -u CFLAGS -u CXXFLAGS -u CPPFLAGS -u LDFLAGS cmake --build build
+otool -L build/libfdpricer_excel.dylib   # must show /usr/lib/libc++.1.dylib
+```
+If `build/` was first configured from a conda shell, delete it before rebuilding (`rm -rf build`).
+
 ## 3. Excel on Mac
 
 Excel for Mac is **sandboxed**: it can only load a library from folders it is allowed to read, and the VBA `Declare` statement needs a literal absolute path.
