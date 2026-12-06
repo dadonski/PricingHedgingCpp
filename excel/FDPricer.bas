@@ -280,7 +280,7 @@ Public Sub BuildInterface()
     ws.Range(C_MATURITY).NumberFormat = "dd/mm/yyyy"
     ws.Range(C_T0).NumberFormat = "dd/mm/yyyy"
     ws.Range(C_VOL).NumberFormat = "0.00%"
-    ws.Range("D11").Formula = "=C11*C7": ws.Range("E11").Value = "= Smax requested"
+    ws.Range("D11").Formula = "=C11*C7": ws.Range("E11").Value = "<- Smax requested"
     ws.Range("C4:C15").Interior.Color = RGB(255, 242, 204)   ' input cells in light yellow
 
     ' Rate curve example: r(T0) = 2%, 3% in six months, 3.5% at maturity.
